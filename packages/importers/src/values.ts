@@ -40,7 +40,7 @@ export function parseCents(input: string | number | null | undefined): Cents | n
     negative = true;
     s = s.slice(1, -1).trim();
   }
-  const trailing = s.match(/\s*(-|CR|DR)$/i);
+  const trailing = s.match(/(-|CR|DR)$/i);
   if (trailing?.[1]) {
     const mark = trailing[1].toUpperCase();
     if (mark === "-" || mark === "CR") negative = !negative;

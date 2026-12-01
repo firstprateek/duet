@@ -28,6 +28,13 @@ describe("parseCents", () => {
     expect(parseCents(input)).toBe(cents);
   });
 
+  it("reads a trailing sign after spaces and stays fast on long whitespace", () => {
+    expect(parseCents("12.34   -")).toBe(-1234);
+    const start = Date.now();
+    parseCents(`1${" ".repeat(100_000)}x`);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it.each([[""], ["abc"], ["1.2.3"], [Number.NaN], [null]])("rejects %j", (input) => {
     expect(parseCents(input as string)).toBeNull();
   });

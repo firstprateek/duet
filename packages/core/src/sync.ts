@@ -51,7 +51,8 @@ export class RelayError extends Error {
 
 /** "mac-mini.tail1234.ts.net" → "https://mac-mini.tail1234.ts.net" */
 export function normalizeRelayUrl(input: string): string {
-  let url = input.trim().replace(/\/+$/, "");
+  let url = input.trim();
+  while (url.endsWith("/")) url = url.slice(0, -1);
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
   return url;
 }
