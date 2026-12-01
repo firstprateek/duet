@@ -118,6 +118,13 @@ const row = async (store: Store, id: string) =>
     }>("SELECT category_id, confidence, tier, why, decision FROM drafts WHERE id = ?", [id])
   )[0]!;
 
+describe("url normalization", () => {
+  it("strips any number of trailing slashes and adds https", () => {
+    expect(new SorterClient(`host.example${"/".repeat(50_000)}`).url).toBe("https://host.example");
+    expect(new SorterClient("http://a.b//").url).toBe("http://a.b");
+  });
+});
+
 describe("smart sorting with the Mac mini", () => {
   it("finds the nearest past rows, and asks the model about new merchants", async () => {
     const store = await household();

@@ -39,6 +39,14 @@ describe("merchants", () => {
     expect(cleanMerchant(raw)).toBe(clean);
   });
 
+  it("stays fast on adversarial descriptions", () => {
+    const start = Date.now();
+    cleanMerchant(`SHOP ${"1 ".repeat(50_000)}`);
+    cleanMerchant(`SHOP ${"A.".repeat(50_000)}`);
+    cleanMerchant(`SHOP${" ".repeat(50_000)}x`);
+    expect(Date.now() - start).toBeLessThan(2000);
+  });
+
   it("matches short names only as words", () => {
     expect(findKnownMerchant("CAPITAL ONE MOBILE PYMT")).toBeUndefined();
     expect(findKnownMerchant("MOBIL 0442 OAKLAND")?.name).toBe("Mobil");

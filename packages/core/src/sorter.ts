@@ -39,7 +39,8 @@ export class SorterClient {
   private readonly fetcher: Fetch;
 
   constructor(url: string, options: { fetch?: Fetch } = {}) {
-    let base = url.trim().replace(/\/+$/, "");
+    let base = url.trim();
+    while (base.endsWith("/")) base = base.slice(0, -1);
     if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
     this.url = base;
     this.fetcher = options.fetch ?? ((input, init) => fetch(input, init));

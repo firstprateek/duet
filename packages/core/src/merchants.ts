@@ -296,6 +296,18 @@ function titleCase(text: string): string {
 }
 
 /**
+ * Drops the first space-separated word (not the first one) matching `re`, and everything after
+ * it. Word-by-word so matching stays linear on adversarial bank descriptions.
+ */
+function cutAtWord(s: string, re: RegExp): string {
+  const words = s.split(/\s+/);
+  for (let i = 1; i < words.length; i++) {
+    if (re.test(words[i] as string)) return words.slice(0, i).join(" ");
+  }
+  return s;
+}
+
+/**
  * A readable merchant name from a raw bank description:
  * "TRADER JOE S #552 OAKLAND CA" → "Trader Joe's", "SQ *BLUE BOTTLE COFFE 0423" → "Blue
  * Bottle Coffee". Known merchants get their proper name; the rest are tidied by rule.
@@ -305,10 +317,10 @@ export function cleanMerchant(description: string): string {
   if (known) return known.name;
   let s = normalizeText(description);
   for (const p of PREFIXES) s = s.replace(p, "");
-  s = s.replace(/\s+\d{3}-\d{3}-\d{4}\b.*$/, ""); // phone numbers and what follows
-  s = s.replace(/\s+[A-Z0-9.-]+\.(COM|NET|ORG)(\/\S*)?.*$/, ""); // "AMZN.COM/BILL WA"
-  s = s.replace(/\s+#?\d{3,}.*$/, ""); // store numbers and what follows
-  s = s.replace(/\s+#\d+.*$/, "");
+  s = cutAtWord(s, /^\d{3}-\d{3}-\d{4}\b/); // phone numbers and what follows
+  s = cutAtWord(s, /^[A-Z0-9.-]+\.(COM|NET|ORG)/); // "AMZN.COM/BILL WA"
+  s = cutAtWord(s, /^#?\d{3,}/); // store numbers and what follows
+  s = cutAtWord(s, /^#\d/);
   const words = s.split(" ");
   if (words.length > 1 && US_STATES.has(words[words.length - 1]!)) words.pop();
   s = words.join(" ").replace(/[*#]+/g, " ").replace(/\s+/g, " ").trim();
